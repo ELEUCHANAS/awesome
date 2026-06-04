@@ -8,8 +8,15 @@ class Asteroid(CircleShape):
         super().__init__(x,y,radius)
     def split(self):
         self.kill()
-        if self.radius <= ASTEROID_MIN_RADIUS:
+        if self.radius == DEBRIS_RADIUS:
             return
+        if self.radius <= ASTEROID_MIN_RADIUS:
+            log_event("Debris_launched")
+            Debris_list=[Asteroid(self.position.x,self.position.y,DEBRIS_RADIUS) for i in range(8)]
+            deg=0
+            for Debris in Debris_list:
+                Debris.velocity = self.velocity.rotate(deg) * 1.5
+                deg+=45
         log_event("asteroid_split")
         new_ang=random.uniform(20,50)
         nv1=self.velocity.rotate(new_ang)

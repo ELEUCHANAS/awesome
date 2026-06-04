@@ -1,6 +1,5 @@
 from constants import SCREEN_WIDTH,SCREEN_HEIGHT
 import pygame
-import sys
 from logger import log_state
 from player import Player
 from asteroid import Asteroid
@@ -21,10 +20,17 @@ def main():
     P = Player(SCREEN_WIDTH / 2,SCREEN_HEIGHT / 2)
     AF = AsteroidField()
     pygame.init()
+    font_GameOver = pygame.font.Font(None, 96)
+    font_Retry = pygame.font.Font(None, 36)
+    GameOver_text = font_GameOver.render("Game Over!", True, "white")
+    Retry_text = font_Retry.render("Press R to play again", True, "white")
+    game_over_rect = GameOver_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
+    retry_rect = Retry_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 75))
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clk = pygame.time.Clock()
     dt = 0.0
     while True:
+        game_over = True
         log_state()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -36,8 +42,22 @@ def main():
         for asteroid in asteroids:
             if asteroid.collides_with(P):
                 log_event("player_hit")
-                print("Game over!")
-                sys.exit()
+                for i in updatable:
+                    i.kill()
+                while game_over:
+                    for event in pygame.event.get():
+                        if event.type == pygame.QUIT:
+                            return
+                        if event.type == pygame.KEYDOWN:
+                            if event.key == pygame.K_r:
+                                game_over=False
+                    screen.fill("black")
+                    screen.blit(GameOver_text, game_over_rect)
+                    screen.blit(Retry_text, retry_rect)
+                    pygame.display.flip()
+                    dt=clk.tick(60)/1000
+                P = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+                AF = AsteroidField()
         for asteroid in asteroids:
             for shot in shots:
                 if asteroid.collides_with(shot):
